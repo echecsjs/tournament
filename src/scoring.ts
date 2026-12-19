@@ -1,9 +1,9 @@
 import type { ScoringSystem } from './types.js';
 
 /**
- * Default FIDE scoring system. Color-specific values are omitted — consumers
- * fall back to the base values (e.g. `whiteWin ?? win ?? 1`).
- */
+Default FIDE scoring system. Color-specific values are omitted — consumers
+fall back to the base values (e.g. `whiteWin ?? win ?? 1`).
+*/
 const FIDE_SCORING: ScoringSystem = {
   absence: 0,
   draw: 0.5,

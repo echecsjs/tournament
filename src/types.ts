@@ -1,14 +1,18 @@
 /**
- * An acceleration method that adds virtual points to certain players' scores
- * in early rounds, influencing the pairing system without affecting stored
- * results or standings.
- */
+An acceleration method that adds virtual points to certain players' scores
+in early rounds, influencing the pairing system without affecting stored
+results or standings.
+*/
 interface AccelerationMethod {
-  /** Returns the number of virtual points for a player in a given round. */
+  /**
+  Returns the number of virtual points for a player in a given round.
+  */
   virtualPoints: (player: Player, round: number, totalRounds: number) => number;
 }
 
-/** Accelerated rounds configuration for a group of players. */
+/**
+Accelerated rounds configuration for a group of players.
+*/
 interface AcceleratedRound {
   firstPlayerId: string;
   firstRound: number;
@@ -18,26 +22,34 @@ interface AcceleratedRound {
   matchPoints: number;
 }
 
-/** A player who receives a bye (no opponent) for a round. */
+/**
+A player who receives a bye (no opponent) for a round.
+*/
 interface Bye {
-  /** Bye classification. */
+  /**
+  Bye classification.
+  */
   kind: 'full' | 'half' | 'pairing' | 'zero';
-  /** Player identifier. */
+  /**
+  Player identifier.
+  */
   player: string;
 }
 
-/** A completed round where all pairings have results. */
+/**
+A completed round where all pairings have results.
+*/
 interface CompletedRound extends Pairings {
   games: Game[];
 }
 
 /**
- * A recorded game between two players.
- *
- * Strict discriminated union: invalid combinations like
- * `{ forfeit: 'both', result: 'white' }` won't typecheck.
- * `rated` only applies to played games (no forfeit).
- */
+A recorded game between two players.
+
+Strict discriminated union: invalid combinations like
+`{ forfeit: 'both', result: 'white' }` won't typecheck.
+`rated` only applies to played games (no forfeit).
+*/
 type Game = Pairing &
   (
     | { forfeit: 'black'; rated?: never; result: 'white' }
@@ -46,7 +58,9 @@ type Game = Pairing &
     | { forfeit?: never; rated?: boolean; result: 'black' | 'draw' | 'white' }
   );
 
-/** A national rating record for a player. */
+/**
+A national rating record for a player.
+*/
 interface NationalRating {
   classification?: string;
   federation: string;
@@ -54,83 +68,119 @@ interface NationalRating {
   rating: number;
 }
 
-/** A pairing of two players for a round. */
+/**
+A pairing of two players for a round.
+*/
 interface Pairing {
-  /** Player identifier for black. */
+  /**
+  Player identifier for black.
+  */
   black: string;
-  /** Player identifier for white. */
+  /**
+  Player identifier for white.
+  */
   white: string;
 }
 
 /**
- * Options forwarded to the pairing system on each `pair()` call.
- */
+Options forwarded to the pairing system on each `pair()` call.
+*/
 interface PairingOptions {
-  /** Total expected rounds in the tournament. Affects last-round compatibility checks. */
+  /**
+  Total expected rounds in the tournament. Affects last-round compatibility checks.
+  */
   expectedRounds?: number;
-  /** Structured trace callback for pairing algorithm observability. */
+  /**
+  Structured trace callback for pairing algorithm observability.
+  */
   trace?: TraceCallback;
 }
 
-/** The output of a pairing system for a single round. */
+/**
+The output of a pairing system for a single round.
+*/
 interface Pairings {
-  /** Players who receive a bye this round. */
+  /**
+  Players who receive a bye this round.
+  */
   byes: Bye[];
-  /** Pairings (or games) for this round. */
+  /**
+  Pairings (or games) for this round.
+  */
   games: Pairing[];
 }
 
-/** Per-player acceleration overrides. */
+/**
+Per-player acceleration overrides.
+*/
 interface PlayerAcceleration {
   playerId: string;
   points: number[];
 }
 
-/** A tournament participant. */
+/**
+A tournament participant.
+*/
 interface Player {
   birthDate?: string;
   federation?: string;
   fideId?: string;
-  /** Unique identifier for the player. */
+  /**
+  Unique identifier for the player.
+  */
   id: string;
   name?: string;
   nationalRatings?: NationalRating[];
-  /** Cumulative score across all recorded games. */
+  /**
+  Cumulative score across all recorded games.
+  */
   points: number;
-  /** 1-based rank. */
+  /**
+  1-based rank.
+  */
   rank: number;
-  /** Optional Elo rating. */
+  /**
+  Optional Elo rating.
+  */
   rating?: number;
   sex?: 'm' | 'w';
   startingRank?: number;
   title?: 'CM' | 'FM' | 'GM' | 'IM' | 'WCM' | 'WFM' | 'WGM' | 'WIM';
 }
 
-/** Player-level score adjustment (penalty, bonus, arbiter override). */
+/**
+Player-level score adjustment (penalty, bonus, arbiter override).
+*/
 interface PointAdjustment {
   playerId: string;
   points: number;
   reason?: string;
-  /** Round this adjustment applies to. 0 = all rounds. */
+  /**
+  Round this adjustment applies to. 0 = all rounds.
+  */
   round: number;
 }
 
-/** Prevents certain players from being paired against each other. */
+/**
+Prevents certain players from being paired against each other.
+*/
 interface ProhibitedPairing {
   firstRound: number;
   lastRound: number;
   playerIds: string[];
 }
 
-/** A round in progress where some pairings may have results. */
+/**
+A round in progress where some pairings may have results.
+*/
 interface Round extends Pairings {
   games: (Game | Pairing)[];
 }
 
 /**
- * Scoring system configuration. Color-specific values fall back to base,
- * base falls back to FIDE defaults.
- */
+Scoring system configuration. Color-specific values fall back to base,
+base falls back to FIDE defaults.
+*/
 interface ScoringSystem {
   absence?: number;
   blackDraw?: number;
@@ -151,19 +201,31 @@ interface ScoringSystem {
   zeroPointBye?: number;
 }
 
-/** A player's position in the standings table. */
+/**
+A player's position in the standings table.
+*/
 interface Standing {
-  /** Player identifier. */
+  /**
+  Player identifier.
+  */
   player: string;
-  /** 1-based rank. Tied players share the same rank. */
+  /**
+  1-based rank. Tied players share the same rank.
+  */
   rank: number;
-  /** Cumulative score across all recorded games. */
+  /**
+  Cumulative score across all recorded games.
+  */
   score: number;
-  /** Tiebreak values in the order the tiebreak functions were provided. */
+  /**
+  Tiebreak values in the order the tiebreak functions were provided.
+  */
   tiebreaks: number[];
 }
 
-/** A team of players. */
+/**
+A team of players.
+*/
 interface Team {
   gamePoints: number;
   id: string;
@@ -174,7 +236,9 @@ interface Team {
   rank: number;
 }
 
-/** Tournament metadata — report information passed through untouched. */
+/**
+Tournament metadata — report information passed through untouched.
+*/
 interface TournamentMetadata {
   chiefArbiter?: string;
   city?: string;
@@ -192,9 +256,9 @@ interface TournamentMetadata {
 }
 
 /**
- * The plain data interface. What `toJSON()` returns and `fromJSON()` accepts.
- * What `@echecs/trf`'s `parse()` returns and `stringify()` consumes.
- */
+The plain data interface. What `toJSON()` returns and `fromJSON()` accepts.
+What `@echecs/trf`'s `parse()` returns and `stringify()` consumes.
+*/
 interface TournamentData {
   acceleratedRounds?: AcceleratedRound[];
   adjustments?: PointAdjustment[];
@@ -212,9 +276,9 @@ interface TournamentData {
 }
 
 /**
- * A function that generates pairings for a round given the player list and
- * completed rounds.
- */
+A function that generates pairings for a round given the player list and
+completed rounds.
+*/
 type PairingSystem = (
   players: Player[],
   rounds: CompletedRound[],
@@ -222,21 +286,21 @@ type PairingSystem = (
 ) => Pairings;
 
 /**
- * Callback for pairing algorithm trace events. The event shape is defined by
- * each pairing system — tournament forwards the callback without inspecting
- * the events.
- */
+Callback for pairing algorithm trace events. The event shape is defined by
+each pairing system — tournament forwards the callback without inspecting
+the events.
+*/
 type TraceCallback = (event: Record<string, unknown>) => void;
 
 /**
- * A tiebreak function that computes a numeric value for a player based on the
- * completed rounds. Higher values rank higher.
- *
- * @param player - The player identifier to compute the tiebreak for.
- * @param rounds - All completed rounds.
- * @param players - All tournament participants.
- * @returns A numeric tiebreak value.
- */
+A tiebreak function that computes a numeric value for a player based on the
+completed rounds. Higher values rank higher.
+
+@param player - The player identifier to compute the tiebreak for.
+@param rounds - All completed rounds.
+@param players - All tournament participants.
+@returns A numeric tiebreak value.
+*/
 type Tiebreak = (
   player: string,
   rounds: CompletedRound[],

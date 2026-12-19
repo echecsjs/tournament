@@ -20,7 +20,9 @@ import type {
   TraceCallback,
 } from './types.js';
 
-/** Hardcoded FIDE defaults for scoring fallback chains. */
+/**
+Hardcoded FIDE defaults for scoring fallback chains.
+*/
 const DEFAULT_WIN = 1;
 const DEFAULT_DRAW = 0.5;
 const DEFAULT_LOSS = 0;
@@ -32,8 +34,8 @@ const DEFAULT_PAIRING_BYE = 1;
 const DEFAULT_ZERO_BYE = 0;
 
 /**
- * Returns the score for a single game from the perspective of the given color.
- */
+Returns the score for a single game from the perspective of the given color.
+*/
 function scoreForGame(
   game: Game,
   color: 'black' | 'white',
@@ -52,29 +54,26 @@ function scoreForGame(
   }
 
   if (game.result === 'draw') {
-    if (color === 'white') {
-      return scoring.whiteDraw ?? scoring.draw ?? DEFAULT_DRAW;
-    }
-    return scoring.blackDraw ?? scoring.draw ?? DEFAULT_DRAW;
+    return color === 'white'
+      ? (scoring.whiteDraw ?? scoring.draw ?? DEFAULT_DRAW)
+      : (scoring.blackDraw ?? scoring.draw ?? DEFAULT_DRAW);
   }
 
   if (game.result === color) {
-    if (color === 'white') {
-      return scoring.whiteWin ?? scoring.win ?? DEFAULT_WIN;
-    }
-    return scoring.blackWin ?? scoring.win ?? DEFAULT_WIN;
+    return color === 'white'
+      ? (scoring.whiteWin ?? scoring.win ?? DEFAULT_WIN)
+      : (scoring.blackWin ?? scoring.win ?? DEFAULT_WIN);
   }
 
   // loss
-  if (color === 'white') {
-    return scoring.whiteLoss ?? scoring.loss ?? DEFAULT_LOSS;
-  }
-  return scoring.blackLoss ?? scoring.loss ?? DEFAULT_LOSS;
+  return color === 'white'
+    ? (scoring.whiteLoss ?? scoring.loss ?? DEFAULT_LOSS)
+    : (scoring.blackLoss ?? scoring.loss ?? DEFAULT_LOSS);
 }
 
 /**
- * Returns the score for a bye based on its kind and the scoring system.
- */
+Returns the score for a bye based on its kind and the scoring system.
+*/
 function scoreForBye(bye: Bye, scoring: ScoringSystem): number {
   switch (bye.kind) {
     case 'full': {
@@ -93,43 +92,43 @@ function scoreForBye(bye: Bye, scoring: ScoringSystem): number {
 }
 
 /**
- * Checks if a pairing entry is a completed game (has a result string).
- */
+Checks if a pairing entry is a completed game (has a result string).
+*/
 function isGame(entry: Game | Pairing): entry is Game {
   return 'result' in entry && typeof (entry as Game).result === 'string';
 }
 
 /**
- * Stateful chess tournament orchestrator. Drives any pairing system through a
- * common lifecycle: create, pair, record results, standings, repeat.
- *
- * Follows the `PositionData` / `Position` pattern: `TournamentData` is the
- * plain data interface, `Tournament` is the class that wraps it.
- *
- * @example
- * ```typescript
- * import { Tournament } from '@echecs/tournament';
- * import { dutch } from '@echecs/swiss';
- *
- * const t = new Tournament(
- *   {
- *     completedRounds: [],
- *     players: [
- *       { id: 'alice', points: 0, rank: 1 },
- *       { id: 'bob', points: 0, rank: 2 },
- *       { id: 'carol', points: 0, rank: 3 },
- *       { id: 'dave', points: 0, rank: 4 },
- *     ],
- *     totalRounds: 3,
- *   },
- *   { pairingSystem: dutch },
- * );
- *
- * const r1 = t.pair();
- * // record results...
- * const standings = t.standings();
- * ```
- */
+Stateful chess tournament orchestrator. Drives any pairing system through a
+common lifecycle: create, pair, record results, standings, repeat.
+
+Follows the `PositionData` / `Position` pattern: `TournamentData` is the
+plain data interface, `Tournament` is the class that wraps it.
+
+@example
+```typescript
+import { Tournament } from '@echecs/tournament';
+import { dutch } from '@echecs/swiss';
+
+const t = new Tournament(
+  {
+    completedRounds: [],
+    players: [
+      { id: 'alice', points: 0, rank: 1 },
+      { id: 'bob', points: 0, rank: 2 },
+      { id: 'carol', points: 0, rank: 3 },
+      { id: 'dave', points: 0, rank: 4 },
+    ],
+    totalRounds: 3,
+  },
+  { pairingSystem: dutch },
+);
+
+const r1 = t.pair();
+// record results...
+const standings = t.standings();
+```
+*/
 class Tournament {
   #completedRounds: CompletedRound[];
   #currentRound?: Round;
@@ -141,11 +140,11 @@ class Tournament {
   readonly #withdrawn: Set<string>;
 
   /**
-   * Creates a new tournament.
-   *
-   * @param data - Tournament data.
-   * @param options - Pairing system and optional acceleration method.
-   */
+  Creates a new tournament.
+  
+  @param data - Tournament data.
+  @param options - Pairing system and optional acceleration method.
+  */
   constructor(
     data: TournamentData,
     options: {
@@ -212,17 +211,23 @@ class Tournament {
     return this.#data.players.find((p) => p.id === id);
   }
 
-  /** All completed rounds. */
+  /**
+  All completed rounds.
+  */
   get completedRounds(): readonly CompletedRound[] {
     return this.#completedRounds;
   }
 
-  /** The current round in progress, if any. */
+  /**
+  The current round in progress, if any.
+  */
   get currentRound(): Round | undefined {
     return this.#currentRound;
   }
 
-  /** Whether all rounds have been completed. */
+  /**
+  Whether all rounds have been completed.
+  */
   get isComplete(): boolean {
     return (
       this.#completedRounds.length >= this.#data.totalRounds &&
@@ -230,25 +235,31 @@ class Tournament {
     );
   }
 
-  /** Tournament metadata (report info, auto-logged comments). */
+  /**
+  Tournament metadata (report info, auto-logged comments).
+  */
   get metadata(): TournamentMetadata | undefined {
     return this.#data.metadata;
   }
 
-  /** All registered players (including withdrawn). */
+  /**
+  All registered players (including withdrawn).
+  */
   get players(): readonly Player[] {
     return this.#data.players;
   }
 
-  /** Total number of rounds in the tournament. */
+  /**
+  Total number of rounds in the tournament.
+  */
   get totalRounds(): number {
     return this.#data.totalRounds;
   }
 
   /**
-   * Adds a point adjustment (penalty, bonus). Affects standings.
-   * Logs a comment in metadata.
-   */
+  Adds a point adjustment (penalty, bonus). Affects standings.
+  Logs a comment in metadata.
+  */
   adjust(adjustment: PointAdjustment): void {
     if (!this.#data.adjustments) {
       this.#data.adjustments = [];
@@ -264,13 +275,13 @@ class Tournament {
   }
 
   /**
-   * Removes a result, reverting a game back to a pairing.
-   *
-   * @param round - The 1-based round number.
-   * @param white - Player identifier for white.
-   * @param black - Player identifier for black.
-   * @throws {RangeError} If the round is invalid or no matching game exists.
-   */
+  Removes a result, reverting a game back to a pairing.
+  
+  @param round - The 1-based round number.
+  @param white - Player identifier for white.
+  @param black - Player identifier for black.
+  @throws {RangeError} If the round is invalid or no matching game exists.
+  */
   clear(round: number, white: string, black: string): void {
     if (round < 1) {
       throw new RangeError('invalid round number');
@@ -331,13 +342,13 @@ class Tournament {
   }
 
   /**
-   * Corrects a result in any round (including completed). Logs a comment.
-   * Handles adjourned games (FIDE C.04.2 Art 3.1).
-   *
-   * @param round - The 1-based round number.
-   * @param game - The corrected game result.
-   * @throws {RangeError} If the round is invalid or no matching pairing exists.
-   */
+  Corrects a result in any round (including completed). Logs a comment.
+  Handles adjourned games (FIDE C.04.2 Art 3.1).
+  
+  @param round - The 1-based round number.
+  @param game - The corrected game result.
+  @throws {RangeError} If the round is invalid or no matching pairing exists.
+  */
   correct(round: number, game: Game): void {
     if (round < 1) {
       throw new RangeError('invalid round number');
@@ -434,9 +445,9 @@ class Tournament {
   }
 
   /**
-   * Late entry (FIDE C.04.2 Art 2.4). Player joins with their specified
-   * points for missed rounds, paired from next `pair()` call.
-   */
+  Late entry (FIDE C.04.2 Art 2.4). Player joins with their specified
+  points for missed rounds, paired from next `pair()` call.
+  */
   enter(player: Player): void {
     if (this.#data.players.some((p) => p.id === player.id)) {
       throw new RangeError(`player ${player.id} already registered`);
@@ -446,14 +457,14 @@ class Tournament {
   }
 
   /**
-   * Generates pairings for the next round using the injected pairing system.
-   * If a current round exists and all games are complete, promotes it to
-   * completedRounds before pairing the next round.
-   *
-   * @returns The pairings and byes for the new round.
-   * @throws {RangeError} If the tournament is complete or the current round
-   *   has unrecorded results.
-   */
+  Generates pairings for the next round using the injected pairing system.
+  If a current round exists and all games are complete, promotes it to
+  completedRounds before pairing the next round.
+  
+  @returns The pairings and byes for the new round.
+  @throws {RangeError} If the tournament is complete or the current round
+    has unrecorded results.
+  */
   pair(): Pairings {
     if (this.#currentRound) {
       const isAllComplete = this.#currentRound.games.every((entry) =>
@@ -508,14 +519,14 @@ class Tournament {
   }
 
   /**
-   * Records a result for a pairing in the current round. Validates the
-   * pairing exists. Results accumulate on `currentRound`. The round is
-   * promoted to `completedRounds` by the next `pair()` call.
-   *
-   * @param game - The game result to record.
-   * @throws {RangeError} If no round has been paired or the players don't
-   *   match any pairing.
-   */
+  Records a result for a pairing in the current round. Validates the
+  pairing exists. Results accumulate on `currentRound`. The round is
+  promoted to `completedRounds` by the next `pair()` call.
+  
+  @param game - The game result to record.
+  @throws {RangeError} If no round has been paired or the players don't
+    match any pairing.
+  */
   record(game: Game): void {
     if (!this.#currentRound) {
       throw new RangeError('no round has been paired yet');
@@ -552,14 +563,14 @@ class Tournament {
   }
 
   /**
-   * Returns players ranked by score descending, with optional tiebreaks
-   * applied in order. Scoring uses the tournament's ScoringSystem.
-   *
-   * @param tiebreaks - Ordered array of tiebreak functions.
-   * @returns Sorted standings array.
-   */
-  standings(tiebreaks?: Tiebreak[]): Standing[] {
-    const effectiveTiebreaks = tiebreaks ?? this.#tiebreakFns;
+  Returns players ranked by score descending, with optional tiebreaks
+  applied in order. Scoring uses the tournament's ScoringSystem.
+  
+  @param tiebreaks - Ordered array of tiebreak functions.
+  @returns Sorted standings array.
+  */
+  standings(tiebreaks: Tiebreak[] = this.#tiebreakFns): Standing[] {
+    const effectiveTiebreaks = tiebreaks;
 
     const results = this.#data.players.map((player) => {
       const tiebreakValues = effectiveTiebreaks.map((tb) =>
@@ -616,9 +627,9 @@ class Tournament {
   }
 
   /**
-   * Serializes the tournament state to a plain object suitable for
-   * `JSON.stringify`.
-   */
+  Serializes the tournament state to a plain object suitable for
+  `JSON.stringify`.
+  */
   toJSON(): TournamentData {
     const withdrawn =
       this.#withdrawn.size > 0
@@ -642,8 +653,8 @@ class Tournament {
   }
 
   /**
-   * Player leaves. No longer paired (FIDE C.04.2 Art 3.2).
-   */
+  Player leaves. No longer paired (FIDE C.04.2 Art 3.2).
+  */
   withdraw(playerId: string): void {
     const player = this.#findPlayer(playerId);
     if (!player) {

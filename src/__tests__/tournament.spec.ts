@@ -99,7 +99,9 @@ const fullByePairingSystem: PairingSystem = (ps): Pairings => {
   return { byes, games };
 };
 
-/** Helper: pair a round, record all results as white wins, return the tournament. */
+/**
+Helper: pair a round, record all results as white wins, return the tournament.
+*/
 function pairAndRecordRound(t: Tournament): Pairings {
   const pairings = t.pair();
   for (const p of pairings.games) {
